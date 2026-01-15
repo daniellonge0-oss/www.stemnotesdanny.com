@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STEM Flashcards</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .counter {
+            background: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            color: #667eea;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .card-container {
+            perspective: 1000px;
+            margin-bottom: 30px;
+        }
+
+        .flashcard {
+            width: 100%;
+            height: 400px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .card-front {
+            background: white;
+            color: #333;
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            transform: rotateY(180deg);
+        }
+
+        .card-front h2 {
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        .card-back p {
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+
+        .hint {
+            position: absolute;
+            bottom: 20px;
+            font-size: 0.9em;
+            opacity: 0.7;
+            font-style: italic;
+        }
+
+        button {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .flashcard {
+                height: 350px;
+            }
+
+            .card-face {
+                padding: 25px;
+            }
+
+            .card-front h2 {
+                font-size: 1.4em;
+            }
+
+            .card-back p {
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚡ STEM, Electricity & Robotics Flashcards</h1>
+        
+        <div class="controls">
+            <div class="counter" id="counter">Card 1 of 8</div>
+        </div>
+
+        <div class="card-container">
+            <div class="flashcard" id="flashcard">
+                <div class="card-face card-front">
+                    <h2 id="question">What does STEM stand for?</h2>
+                    <div class="hint">Click to reveal answer</div>
+                </div>
+                <div class="card-face card-back">
+                    <p id="answer">STEM stands for Science, Technology, Engineering, and Mathematics. It's about combining these areas to solve real-world problems through critical thinking, creativity, and collaboration.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-buttons">
+            <button onclick="previousCard()">← Previous</button>
+            <button onclick="nextCard()">Next →</button>
+        </div>
+    </div>
+
+    <script>
+        const flashcards = [
+            {
+                question: "What does STEM stand for?",
+                answer: "STEM stands for Science, Technology, Engineering, and Mathematics. It's about combining these areas to solve real-world problems through critical thinking, creativity, and collaboration."
+            },
+            {
+                question: "What is Robotics?",
+                answer: "Robotics is a field of technology that involves designing, building, and programming robots—machines that can carry out tasks automatically, like moving, picking up objects, or solving problems on their own."
+            },
+            {
+                question: "What is Electricity?",
+                answer: "Electricity is a form of energy that flows through wires, made of tiny particles called electrons. When electrons move, they create an electric current that powers devices. It's the invisible energy that brings gadgets to life."
+            },
+            {
+                question: "What is Direct Current (DC)?",
+                answer: "DC is a simple and steady flow of electricity in one direction. Batteries produce DC power. It's used in flashlights, phones, and small gadgets that need a constant, unchanging flow of electricity."
+            },
+            {
+                question: "What is Alternating Current (AC)?",
+                answer: "AC is electricity that switches direction back and forth, like a swing. It changes direction about 60 times per second. AC is what comes from wall outlets and powers larger devices like lights, refrigerators, and TVs."
+            },
+            {
+                question: "How do Power Plants produce Electricity?",
+                answer: "Power plants use energy sources (coal, gas, wind, water, or sun) to spin a generator. Inside the generator, spinning magnets create electricity in wires. This electricity is then sent through wires to homes to power devices."
+            },
+            {
+                question: "What is Electromagnetic Induction?",
+                answer: "Electromagnetic induction is the process where magnets create electricity. When a magnet moves near a wire, the changing magnetic field makes electric current flow in the wire. This is how generators produce electricity."
+            },
+            {
+                question: "What are the key steps in how magnets create electricity?",
+                answer: "1) Magnets have invisible magnetic fields around them. 2) When a magnet moves near a wire, the magnetic field changes. 3) This change makes electric current flow in the wire. 4) We can use this current to power things like lights and gadgets."
+            },
+            {
+                question: "What is Static Electricity?",
+                answer: "Static electricity is electricity that stays in one place, caused by an imbalance of electric charges. When electrons move from one object to another, one becomes negatively charged and the other positively charged. It builds up through friction, like rubbing a balloon on hair or shuffling feet on carpet."
+            },
+            {
+                question: "How does Static Electricity create a shock?",
+                answer: "When you touch a doorknob and get a shock, it's because excess electrons jump from you to the doorknob, trying to balance the charges. This happens when static electricity builds up on your body and then discharges quickly when you touch a conductor."
+            },
+            {
+                question: "What is a Conductor?",
+                answer: "A conductor is a material that allows electric charges to flow through it easily, like a superhighway for electricity. Electrons move freely in conductors. Common examples include metals like copper and aluminum, which are used in wires to transmit electricity efficiently."
+            },
+            {
+                question: "What is an Insulator?",
+                answer: "An insulator is a material that doesn't allow electricity to flow easily, like a roadblock for electrons. Insulators keep charges in one place. Common examples include rubber and plastic, which are used to protect us from electric shocks and prevent unwanted electricity flow."
+            },
+            {
+                question: "What is a Circuit?",
+                answer: "A circuit is like a loop for electricity with three parts: a power source (like a battery), wires to carry the electricity, and something that uses the electricity (like a light bulb). When the loop is complete, electricity flows and things work."
+            },
+            {
+                question: "What is an Open Circuit?",
+                answer: "An open circuit is like a road with a gap—the electricity can't flow through, and nothing happens. It's a break in the path that stops things from working. For example, when a light switch is off, it creates an open circuit."
+            },
+            {
+                question: "What is a Closed Circuit?",
+                answer: "A closed circuit is like a complete road that lets electricity travel from the power source to do a job, like lighting up a bulb. Everything is connected and working properly, allowing the electric current to flow continuously through the loop."
+            },
+            {
+                question: "What is a Breadboard?",
+                answer: "A breadboard is like a workspace for building electronic circuits. It has tiny holes for sticking in components like resistors and LEDs. Metal strips inside connect the holes in specific ways, forming circuits. It's used for trying out electronic projects without soldering."
+            },
+            {
+                question: "What is an LED and its parts?",
+                answer: "An LED (Light Emitting Diode) has two ends: the anode (positive side) where electric current flows in, and the cathode (negative side) where current exits. The anode welcomes the charge, the cathode is where it departs, creating the LED's captivating glow."
+            },
+            {
+                question: "What is a Resistor?",
+                answer: "A resistor is like a traffic cop for electrons, controlling the flow of electric current in a circuit. It moderates the speed and intensity of current, preventing components from getting overwhelmed and burnt out. Resistors come in different values to fine-tune circuit performance."
+            },
+            {
+                question: "What is a Schematic Diagram?",
+                answer: "A schematic diagram is like a map or blueprint that shows how parts of something fit together. It uses symbols, lines, and labels to show connections and relationships between different parts, helping us understand how circuits work and how components are connected."
+            },
+            {
+                question: "How does the Resistor Color Code work?",
+                answer: "The resistor color code uses colored bands to indicate resistance value. Each color represents a number: black (0), brown (1), red (2), orange (3), yellow (4), green (5), blue (6), violet (7), gray (8), white (9). The first two bands are digits, the third is the multiplier, and the fourth is tolerance."
+            },
+            {
+                question: "What is Ohm's Law?",
+                answer: "Ohm's Law states that current through a conductor is directly proportional to voltage and inversely proportional to resistance. Formula: V = I × R (Voltage = Current × Resistance). If voltage increases, current increases. If resistance increases, current decreases."
+            },
+            {
+                question: "What is Electric Charge?",
+                answer: "Charge is a basic property of matter that causes it to experience force in an electric field. It's measured in coulombs (C). Electrons carry negative charge, protons carry positive charge. In circuits, charge represents the flow of electrons and generates electric current."
+            },
+            {
+                question: "What is Electric Power?",
+                answer: "Power is the rate at which energy is used or transferred in a circuit, measured in watts (W). It can be calculated using formulas: P = V × I, P = I² × R, or P = V² / R, where P is power, V is voltage, I is current, and R is resistance."
+            },
+            {
+                question: "What is Robotics?",
+                answer: "Robotics involves designing, building, and using robots to perform tasks. Robots are machines capable of carrying out complex actions, often programmed for repetitive, dangerous, or precise tasks. They range from simple robotic arms in manufacturing to advanced humanoid robots that interact with their environment."
+            },
+            {
+                question: "What is Automation?",
+                answer: "Automation refers to using technology to perform tasks without human intervention. It can include robots, software, and machinery that follow programmed instructions. Automation is used in industries like manufacturing, agriculture, and transportation to increase efficiency, reduce errors, and save costs."
+            },
+            {
+                question: "How do Robotics and Automation work together?",
+                answer: "Robotics and automation work together to transform how we work. They enable more efficient production, perform tasks in hazardous environments, and enhance various aspects of daily life. While automation can exist without robots (using software), robots are a key tool in automated systems."
+            }
+        ];
+
+        let currentCard = 0;
+        const flashcard = document.getElementById('flashcard');
+        const question = document.getElementById('question');
+        const answer = document.getElementById('answer');
+        const counter = document.getElementById('counter');
+
+        flashcard.addEventListener('click', function() {
+            this.classList.toggle('flipped');
+        });
+
+        function updateCard() {
+            flashcard.classList.remove('flipped');
+            question.textContent = flashcards[currentCard].question;
+            answer.textContent = flashcards[currentCard].answer;
+            counter.textContent = `Card ${currentCard + 1} of ${flashcards.length}`;
+        }
+
+        function nextCard() {
+            currentCard = (currentCard + 1) % flashcards.length;
+            updateCard();
+        }
+
+        function previousCard() {
+            currentCard = (currentCard - 1 + flashcards.length) % flashcards.length;
+            updateCard();
+        }
+
+        updateCard();
+    </script>
+</body>
+</html>
